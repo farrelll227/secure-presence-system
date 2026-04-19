@@ -1,0 +1,16 @@
+# Go binaries
+api-gateway/api-gateway
+main
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Docker
+.docker_temp/
+
+# Database (Data lokal kamu jangan diupload)
+pgdata/

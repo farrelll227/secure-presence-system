@@ -1,0 +1,65 @@
+services:
+  # Database untuk menyimpan status tugas
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: task_db
+    ports:
+      - "5432:5432"
+    volumes:
+      # Named volume untuk menyimpan data secara permanen
+      - postgres_data:/var/lib/postgresql/data
+      # Script inisialisasi tabel
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d task_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Broker untuk antrean pesan
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Backend API (Go)
+  api-gateway:
+    build: ./api-gateway
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      - REDIS_URL=redis:6379
+      - DB_URL=postgres://user:password@db:5432/task_db?sslmode=disable
+    restart: always
+
+  # Task Workers (Python)
+  worker:
+    build: ./worker
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      replicas: 3
+    environment:
+      - REDIS_URL=redis:6379
+      - DB_URL=postgres://user:password@db:5432/task_db?sslmode=disable
+    restart: always
+
+# Mendefinisikan volume agar data database persisten
+volumes:
+  postgres_data:
