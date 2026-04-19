@@ -47,4 +47,4 @@ ORDER BY p.check_in DESC;
 📝 Detail Akademik
 Proyek ini dikembangkan sebagai bagian dari pembelajaran mandiri mengenai Sistem Terdistribusi dan Backend Development pada Semester 4, Jurusan Teknik Informatika.
 
-Developed with ❤️ by Farrell
+Developed with oleh Farrell
